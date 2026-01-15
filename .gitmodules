@@ -1,0 +1,4 @@
+[submodule "ros2_ws/src/aws-robomaker-small-warehouse-world"]
+	path = ros2_ws/src/aws-robomaker-small-warehouse-world
+	url = https://github.com/azeey/aws-robomaker-small-warehouse-world.git
+	branch = migrate_to_new_gazebo

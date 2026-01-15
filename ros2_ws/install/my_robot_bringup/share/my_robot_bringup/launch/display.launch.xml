@@ -1,0 +1,49 @@
+<launch>
+    <let name="urdf_path" value="$(find-pkg-share my_robot_description)/urdf/robot_with_wheels.xacro"/>
+    <let name="gazebo_config_path" value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml" />
+    <let name="gazebo_world" value="$(find-pkg-share aws_robomaker_small_warehouse_world)/worlds/small_warehouse/small_warehouse.world" />
+
+
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description" 
+            value="$(command 'xacro $(var urdf_path)')" />
+    </node>
+
+    <node pkg="rviz2" exec="rviz2" output="screen"
+         args= "-d $(find-pkg-share my_robot_description)/rviz/urdf_config.rviz"/>
+
+    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+        <arg name="gz_args" value="$(var gazebo_world) -r"/>
+    </include>
+
+    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description"/>
+
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file" value="$(var gazebo_config_path)"/>
+    </node>
+</launch>
+
+<!-- 
+<launch>
+    <let name="urdf_path" value="$(find-pkg-share my_robot_description)/urdf/robot_with_wheels.xacro"/>
+    <let name="gazebo_config_path" value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml" />
+    <let name="gazebo_custom_world" value="$(find-pkg-share my_robot_bringup)/worlds/test_world.sdf" />
+
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description" 
+            value="$(command 'xacro $(var urdf_path)')" />
+    </node>
+
+    <node pkg="rviz2" exec="rviz2" output="screen"
+         args= "-d $(find-pkg-share my_robot_description)/rviz/urdf_config.rviz"/>
+
+    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+        <arg name="gz_args" value="$(var gazebo_custom_world) -r"/>
+    </include>
+
+    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description"/>
+
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file" value="$(var gazebo_config_path)"/>
+    </node>
+</launch> -->
