@@ -39,7 +39,7 @@
             <geometry>
                 <box size= "${base_length} ${base_width} ${base_height}"/>
             </geometry>
-            <origin xyz="0 0 ${base_height/2.0}" rpy="0 0 0" /> 
+            <origin xyz="0 0 ${base_height / 2.0}" rpy="0 0 0" />
             <material name="muted-reddish-brown"/>
         </visual>
         
@@ -47,7 +47,7 @@
             <geometry>
                 <box size= "${base_length} ${base_width} ${base_height}"/>
             </geometry>
-            <origin xyz="0 0 ${base_height/2.0}" rpy="0 0 0" /> 
+            <origin xyz="0 0 ${base_height / 2.0}" rpy="0 0 0" />
         </collision>
 
         <xacro:box_inertia m="5.0" x="${base_length}" y="${base_width}" z="${base_height}" o_xyz="0 0 ${base_height/2.0}" o_rpy="0 0 0" />
@@ -101,6 +101,14 @@
         <origin xyz="${-base_length/4.0}  ${-(base_width + wheel_length)/2.0} 0.0" rpy="0 0 0" />
         <axis xyz="0 1 0 " />
     </joint>
+
+    <!-- joint relation between arm & robot_with_wheels  -->
+    <joint name="base_arm_mobile_base_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="arm_base_link"/>
+        <origin xyz="${base_length/3} 0 ${base_height + (arm_base_height)/2.0}" rpy="0 0 0" />
+    </joint>
+
 
 </robot>
 

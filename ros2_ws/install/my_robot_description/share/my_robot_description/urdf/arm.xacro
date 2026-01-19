@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<robot name="robot_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- xacro properties -->
+    <xacro:property name="arm_base_length" value="0.1"/>
+    <xacro:property name="arm_base_width" value="0.1"/>
+    <xacro:property name="arm_base_height" value="0.02"/>
+
+    <xacro:property name="forearm_hand_radius" value="0.02" />
+    <xacro:property name="forearm_hand_length" value="0.3" />
+
+
+    <!-- link -->
+    <link name="arm_base_link">
+        <visual>
+            <geometry>
+                <box size="${arm_base_length} ${arm_base_width} ${arm_base_height}" />
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0" /> 
+            <material name="orange" />
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${arm_base_length} ${arm_base_width} ${arm_base_height}" />
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0" /> 
+        </collision>
+        <xacro:box_inertia m="0.5" x="${arm_base_length}" y="${arm_base_width}" z="${arm_base_height}" o_xyz="0 0 0" o_rpy="0 0 0" />
+    </link>
+
+    <link name="forearm_link">
+        <visual>
+            <geometry>
+                <cylinder radius="${forearm_hand_radius}" length="${forearm_hand_length}"/>
+            </geometry>
+            <origin xyz="0 0 ${forearm_hand_length/2.0}" rpy="0 0 0" />
+            <material name="yellow"/>
+        </visual>
+        <collision>
+            <geometry>
+                <cylinder radius="${forearm_hand_radius}" length="${forearm_hand_length}"/>
+            </geometry>
+            <origin xyz="0 0 ${forearm_hand_length/2.0}" rpy="0 0 0" />
+        </collision>
+        <xacro:solid_cylinder_inertia m="0.3" r="${forearm_hand_radius}" h="${forearm_hand_length}" o_xyz="0 0 ${forearm_hand_length/2.0}" o_rpy="0 0 0"/>
+    </link>
+
+    <link name="hand_link">
+        <visual>
+            <geometry>
+                <cylinder radius="${forearm_hand_radius}" length="${forearm_hand_length}"/>
+            </geometry>
+            <origin xyz="0 0 ${forearm_hand_length/2.0}" rpy="0 0 0" />
+            <material name="orange"/>
+        </visual>
+        <collision>
+            <geometry>
+                <cylinder radius="${forearm_hand_radius}" length="${forearm_hand_length}"/>
+            </geometry>
+            <origin xyz="0 0 ${forearm_hand_length/2.0}" rpy="0 0 0" />
+        </collision>
+        <xacro:solid_cylinder_inertia m="0.3" r="${forearm_hand_radius}" h="${forearm_hand_length}" o_xyz="0 0 ${forearm_hand_length/2.0}" o_rpy="0 0 0"/>
+    </link>
+
+    <!-- joint -->
+    <joint name="arm_forearm_joint" type="revolute">
+        <parent link="arm_base_link"/>
+        <child link="forearm_link"/>
+        <origin xyz="0 0 ${arm_base_height/2.0}" rpy="0 0 0" />
+        <axis xyz="0 1 0" />
+        <limit lower="0" upper="${pi/2}" effort="100" velocity="100"/>
+        <dynamics damping="0.3" friction="0.3"/>
+    </joint>
+
+    <joint name="forearm_hand_joint" type="revolute">
+        <parent link="forearm_link"/>
+        <child link="hand_link"/>
+        <origin xyz="0 0 ${forearm_hand_length}" rpy="0 0 0" />
+         <axis xyz="0 1 0" />
+        <limit lower="0" upper="${pi/2}" effort="100" velocity="100"/>
+        <dynamics damping="0.3" friction="0.3"/>
+    </joint>
+
+    <!-- gazebo plugins -->
+    <!-- filename from JointPositionController.hh -->
+    <!-- name from JointPositionController.cc -->
+    <gazebo>
+        <plugin 
+            filename= "gz-sim-joint-position-controller-system"
+            name= "gz::sim::systems::JointPositionController">
+        <joint_name>arm_forearm_joint</joint_name>
+        <p_gain>5.0</p_gain>
+        </plugin>
+
+        <plugin 
+            filename= "gz-sim-joint-position-controller-system"
+            name= "gz::sim::systems::JointPositionController">
+        <joint_name>forearm_hand_joint</joint_name>
+        <p_gain>3.0</p_gain>
+        </plugin>
+    </gazebo> 
+
+    <gazebo>
+        <plugin
+            filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+            <joint_name>arm_forearm_joint</joint_name>
+            <joint_name>forearm_hand_joint</joint_name>
+        </plugin>
+    </gazebo>
+</robot>
